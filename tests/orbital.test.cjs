@@ -17,3 +17,5 @@ test('SGP4 propagation matches Vallado reference at the epoch',async()=>{
  const sat=twoline2satrec('1 00005U 58002B   00179.78495062  .00000023  00000-0  28098-4 0  4753','2 00005  34.2682 348.7242 1859667 331.7664  19.3264 10.82419157413667');
  const p=sgp4(sat,0).position;assert.ok(Math.abs(p.x-7022.46529266)<.001);assert.ok(Math.abs(p.y+1400.08296755)<.001);assert.ok(Math.abs(p.z-.03995155)<.001);
 });
+
+test('light aircraft types do not absorb transports and business jets',()=>{const {aircraftKind}=require('../src/orbital.cjs');for(const model of ['C172','C152','C182','C206','C210','P28A','SR22','DA42'])assert.equal(aircraftKind({model}),'light',model);for(const model of ['C130','C17','C25A','C25B','CRJ9'])assert.equal(aircraftKind({model}),'jet',model);});

@@ -16,7 +16,7 @@ function aircraftKind(a) {
   if(cat==='B2'||cat==='10')return 'balloon';
   if(/^(AT4|AT7|DH8|DHC|BE[1239]|B350|PC12|C208|SF34|JS[234])/.test(model))return 'turboprop';
     if(cat==='A5'||cat==='6'||/^(A38|B74|A34|A33|B76|B77|B78|A35)/.test(model))return 'heavy';
-  if(cat==='A1'||cat==='2'||/^(C1|C2|P28|SR2|DA4)/.test(model))return 'light';
+  if(cat==='A1'||cat==='2'||/^(C1[4-9]\d|C20\d|C21\d|P28|SR2|DA4)/.test(model))return 'light';
   return 'jet';
 }
 function approximateEta(distanceNm,speedKt,now=Date.now()) {

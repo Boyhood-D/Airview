@@ -48,16 +48,16 @@ The portable includes **100 popular objects** from TLE API / Ivan Stanojevic, da
 
 The local budget estimates OpenSky anonymous access as 400 credits/day/IP, with four credits for a worldwide report. ADS-B.lol announces 500 anonymous requests/day/IP. The planner distributes remaining estimated requests across the rest of the UTC day and reserves 5 percent. Actual server limits, remaining-balance headers and Retry-After take priority, including delays spanning midnight.
 
-The budget and latest dated report survive restart. Clicking refresh, changing sectors or relaunching does not refill credits. Other users sharing an IP may consume the same provider budget. There is no guarantee of unlimited live access. The map and last observations remain inspectable while requests are paused.
+The budget and latest dated report survive restart. Clicking refresh, changing sectors or relaunching does not refill credits. If no connection could be made at all, no credit is counted and Airview tries again after one minute; after a timeout, the normal wait applies because the provider may have counted the request. Other users sharing an IP may consume the same provider budget. There is no guarantee of unlimited live access. The map and last observations remain inspectable while requests are paused.
 
 Old reports are dimmed, source age remains visible, flight phase becomes unknown and movement stops after at most 15 seconds of projection. Reports may remain inspectable for up to 24 hours. A paused or old report is not a current aircraft position. Session trails and playback history are not written as an accumulating archive.
 
 ## Keyboard and export
 
-Flights: / search, Space pause/resume, R recenter, F full screen, H help, +/− zoom, Escape clear selection. Space: / satellite search, arrows rotate the focused globe, +/− zoom, H help and Escape clear selection. Reduced-motion system preferences are respected by interface transitions and the introduction.
+Flights: / search, Space pause/resume, R recenter, F full screen, H help, +/− zoom, Escape clear selection. Space: / satellite search, arrows rotate the focused globe, +/− zoom, H help and Escape clear selection. On a button focused with the keyboard, Space activates that button. Reduced-motion system preferences are respected by interface transitions and the introduction.
 
 CSV/JSON exports follow active filters. File units remain ft, kt and ft/min; timestamps use Unix milliseconds. Exports include source attribution. Route databases are not exported.
 
 ## Build and verify
 
-Run npm ci, npm run prepare:assets, npm run build and npm test. Asset preparation needs network access and retrieves public image, airport and dated starter data. Generated assets and bundles are excluded from source control. On Windows, npm run package produces the ZIP and SHA-256 file. Do not publish an unverified build or generated personal caches. See THIRD_PARTY_NOTICES.md for data terms.
+Run npm ci, npm run prepare:assets, npm run build and npm test. Then npm run test:app checks the real application with synthetic data. Asset preparation needs network access and retrieves public image, airport and dated starter data. Generated assets and bundles are excluded from source control. On Windows, npm run package produces the ZIP and SHA-256 file. Do not publish an unverified build or generated personal caches. See THIRD_PARTY_NOTICES.md for data terms.

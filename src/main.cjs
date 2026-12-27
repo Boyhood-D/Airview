@@ -9,6 +9,9 @@ const maps = require('./map-network.cjs').createMapService();
 const dataDir = path.join(app.isPackaged ? path.dirname(app.getPath('exe')) : app.getAppPath(), 'Airview-data');
 try { fs.mkdirSync(dataDir, { recursive: true }); app.setPath('userData', dataDir); app.setPath('sessionData', path.join(dataDir, 'cache')); }
 catch { dialog.showErrorBox('Folder is not writable', 'Extract Airview to a writable folder and restart it.'); app.exit(1); }
+// Two instances sharing one folder would overwrite each other's quota ledger and preferences.
+if(!app.requestSingleInstanceLock())app.exit(0);
+app.on('second-instance',()=>{if(!win)return;if(win.isMinimized())win.restore();win.focus();});
 require('./network.cjs').configureBudgetDir(dataDir);
 app.setAppUserModelId('Airview.Desktop');
 // Canvas rendering does not need a discrete GPU. This avoids black windows on
@@ -31,7 +34,7 @@ app.whenReady().then(() => {
     const canonical=value=>process.platform==='win32'?value.toLowerCase():value;
     if(!allowed.some(value=>canonical(value)===canonical(url)))e.preventDefault();
   });
-  win.webContents.session.setPermissionRequestHandler((_web, _permission, callback) => callback(false));
+  win.webContents.session.setPermissionRequestHandler((_web, permission, callback) => callback(permission === 'fullscreen'));
   win.webContents.on('did-fail-load', (_event, code, description) => diagnostic('Load error: '+code+' '+description));
   win.webContents.on('render-process-gone', (_event, details) => diagnostic('Renderer stopped: '+details.reason));
   win.webContents.on('console-message', (_event, details) => { if(details.level === 'error') diagnostic('Renderer: '+details.message); });
@@ -59,6 +62,6 @@ ipcMain.handle('export', async (_event, payload) => {
 });
 ipcMain.handle('external', (_event, name) => {
   const links = { adsb: 'https://www.adsb.lol', opensky: 'https://opensky-network.org', github: homepage, osm:'https://www.openstreetmap.org/copyright', eox:'https://maps.eox.at/', swiss:'https://www.swisstopo.admin.ch/en/swissimage-the-digital-colour-orthophotomosaic', mapissue:'https://www.openstreetmap.org/fixthemap' };
-  if (links[name]) shell.openExternal(links[name]);
+  if (Object.hasOwn(links, name)) shell.openExternal(links[name]);
 });
 

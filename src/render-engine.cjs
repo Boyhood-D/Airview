@@ -32,6 +32,9 @@
       out[0]=e.from[0]+wrap(out[0]-e.from[0])*ease;out[1]=e.from[1]+(out[1]-e.from[1])*ease;return out;}
     clear(){this.entries.clear();}
   }
+  // Milliseconds an aircraft at 600 kt and 60 degrees latitude needs to cross an eighth of a pixel.
+  // Wide views look identical at one frame per second; the 900 ms easing after a report stays fluid.
+  function motionInterval(scale,sinceReport){return sinceReport<1000?0:Math.min(1000,125/(scale/21600*(600/3600)*2));}
   function rank(list,sort,center,distance){
     if(sort==='distance'){const distances=new Map();for(const a of list)distances.set(a.id,distance(center,[a.lat,a.lon]));return list.slice().sort((a,b)=>distances.get(a.id)-distances.get(b.id));}
     if(sort==='callsign')return list.slice().sort((a,b)=>(a.callsign||a.id).localeCompare(b.callsign||b.id));
@@ -47,6 +50,6 @@
       out[2]=current[j+2]+(next[j+2]-current[j+2])*t;out[3]=current[j+3]+(next[j+3]-current[j+3])*t;
     }else for(let k=0;k<4;k++)out[k]=current[j+k];return out;
   }
-  const api={mercator,createProjection,prepare,position,Motion,rank,retainSnapshots,wrap,interpolateOrbit};
+  const api={mercator,createProjection,prepare,position,Motion,motionInterval,rank,retainSnapshots,wrap,interpolateOrbit};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.AirviewEngine=api;
 })(typeof window!=='undefined'?window:globalThis);

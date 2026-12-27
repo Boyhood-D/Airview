@@ -1,5 +1,5 @@
 'use strict';
-const fs=require('node:fs/promises'),path=require('node:path'),maps=require('./map-data.cjs');
+const fs=require('node:fs/promises'),path=require('node:path'),maps=require('./map-data.cjs'),{userAgent}=require('./app-info.cjs');
 const WEEK=7*86400000,MAX_BYTES=128*1024*1024;
 function createMapService({fetcher=fetch,now=Date.now}={}){
  const pending=new Map(),blocked=new Map();let active=0,waiters=[],maintenance=0;
@@ -14,7 +14,7 @@ function createMapService({fetcher=fetch,now=Date.now}={}){
    if(active>=4)await new Promise(resolve=>waiters.push(resolve));active++;
    try{
     if((blocked.get(q.provider)||0)>now())return cached?{ok:true,...cached,stale:true}:{ok:false,message:'Map service paused.'};
-    const headers={'User-Agent':'Airview/2.1.2 (+https://github.com/Boyhood-D/Boyhood-Project-Airview)'};
+    const headers={'User-Agent':userAgent};
     if(cached?.etag)headers['If-None-Match']=cached.etag;if(cached?.modified)headers['If-Modified-Since']=cached.modified;
     const response=await fetcher(maps.url(q),{headers,signal:AbortSignal.timeout(12000),redirect:'error'});
     if(response.status===403||response.status===429){const retry=response.status===403?86400:Math.max(60,Number(response.headers.get('retry-after'))||120);blocked.set(q.provider,now()+retry*1000);throw Error('Provider limit');}

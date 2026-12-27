@@ -1,5 +1,32 @@
 # Release history
 
+## Unreleased
+
+### Fixed
+
+- The selected traffic source is remembered after a restart.
+- Full screen works again; the app had been refusing its own request.
+- After a timeout, Airview announces the wait it really applies. When a provider was never reached, no local quota is used and the next attempt comes after one minute.
+- Aircraft identity and airport history recover after a temporary outage instead of staying empty for the session.
+- The independent satellite source is tried when the saved full catalogue is more than 30 days old.
+- A selected satellite stays selected when the catalogue is refreshed. Show all satellites closes its card, and recentering the globe no longer moves the flight map.
+- The minimal map is shown instead of NASA imagery, and zooming the globe no longer makes it flicker.
+- Very large windows no longer reload map tiles endlessly.
+- C-130, C-17 and Citation jets are no longer drawn as light aircraft. Unknown airport elevations are shown as not reported.
+- A second launch from the same folder brings the open window forward, protecting the shared quota and preferences.
+
+### Improved
+
+- Far fewer redraws in wide views, where projected motion is too small to see.
+- Keyboard: Space activates a focused button, focus survives list updates, and Ctrl, Alt and Windows key combinations no longer trigger shortcuts.
+- Screen readers get button roles, pressed states and dialog names, without an announcement every two seconds in Space.
+- More room for the traffic list in short windows.
+
+### Project
+
+- Version and project address come from package.json only.
+- Electron 45.8.2, a CI workflow, and `npm run test:app`, which starts the real app with synthetic providers.
+
 ## 2.3.0 — 19 November 2026
 
 - Minimal interface redesign, new Airview identity and bounded launch animation.

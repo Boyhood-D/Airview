@@ -20,7 +20,7 @@
     "prepare:assets": "node scripts/prepare-assets.cjs"
   },
   "devDependencies": {
-    "electron": "45.3.3",
+    "electron": "45.8.2",
     "esbuild": "0.28.2"
   },
   "dependencies": {

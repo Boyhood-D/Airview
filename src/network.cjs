@@ -1,6 +1,7 @@
 'use strict';
 const { normalizeAdsb, normalizeOpenSky } = require('./core.cjs');
 const clock=require('./clock.cjs');
+const {userAgent}=require('./app-info.cjs');
 const fs=require('node:fs');
 const nextAllowed = new Map();
 const latest = new Map();
@@ -25,7 +26,7 @@ async function traffic(query) {
   nextAllowed.set(provider, now + interval);
   const url = provider === 'opensky' ? 'https://opensky-network.org/api/states/all?extended=1' : `https://api.adsb.lol/v2/point/${lat.toFixed(4)}/${lon.toFixed(4)}/250`;
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(20000), headers: { 'User-Agent': 'Airview/2.3.0 (+https://github.com/Boyhood-D/Boyhood-Project-Airview)' } });
+    const res = await fetch(url, { signal: AbortSignal.timeout(20000), headers: { 'User-Agent': userAgent } });
     if (!res.ok) {
       const rawRetry = res.headers.get('retry-after') || res.headers.get('x-rate-limit-retry-after-seconds');
       const parsed = Number(rawRetry), delay = Number.isFinite(parsed) && parsed > 0 ? Math.min(86400, Math.max(interval / 1000, parsed)) : res.status === 429 ? 900 : 60;

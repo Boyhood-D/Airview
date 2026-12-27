@@ -57,6 +57,7 @@ npm ci
 npm run prepare:assets
 npm run build
 npm test
+npm run test:app
 npm start
 ```
 

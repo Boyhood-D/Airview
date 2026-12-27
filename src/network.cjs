@@ -1,12 +1,15 @@
 'use strict';
 const { normalizeAdsb, normalizeOpenSky } = require('./core.cjs');
 const clock=require('./clock.cjs');
+const {userAgent}=require('./app-info.cjs');
 const fs=require('node:fs');
 const nextAllowed = new Map();
 const latest = new Map();
 let budget=require('./quota.cjs').createBudget();
 let cacheDir;
 function configureBudgetDir(dir){cacheDir=dir;nextAllowed.clear();latest.clear();budget=require('./quota.cjs').createBudget(require('node:path').join(dir,'traffic-budget.json'));}
+// Failures raised before any request reached the provider, so no public credit was used.
+const unreachable=new Set(['ENOTFOUND','EAI_AGAIN','ECONNREFUSED','ENETUNREACH','EHOSTUNREACH','ENETDOWN','UND_ERR_CONNECT_TIMEOUT']);
 function cachePath(provider){return require('node:path').join(cacheDir,'last-traffic-'+provider+'.json');}
 async function traffic(query) {
   if(query?.provider==='auto')return combined(query);
@@ -25,7 +28,7 @@ async function traffic(query) {
   nextAllowed.set(provider, now + interval);
   const url = provider === 'opensky' ? 'https://opensky-network.org/api/states/all?extended=1' : `https://api.adsb.lol/v2/point/${lat.toFixed(4)}/${lon.toFixed(4)}/250`;
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(20000), headers: { 'User-Agent': 'Airview/2.3.0 (+https://github.com/Boyhood-D/Boyhood-Project-Airview)' } });
+    const res = await fetch(url, { signal: AbortSignal.timeout(20000), headers: { 'User-Agent': userAgent } });
     if (!res.ok) {
       const rawRetry = res.headers.get('retry-after') || res.headers.get('x-rate-limit-retry-after-seconds');
       const parsed = Number(rawRetry), delay = Number.isFinite(parsed) && parsed > 0 ? Math.min(86400, Math.max(interval / 1000, parsed)) : res.status === 429 ? 900 : 60;
@@ -41,7 +44,10 @@ async function traffic(query) {
     return result;
   } catch (e) {
     console.warn('[Airview] Provider request failed:', e.name, e.cause?.code || e.message);
-    return { ok: false, message: e.name === 'TimeoutError' ? 'Provider timed out. Another attempt is scheduled in one minute.' : 'Connection unavailable. Check your network or try later.', retryAfter: 60 };
+    if(unreachable.has(e.cause?.code)){nextAllowed.set(provider,Date.now()+60000);budget.refund(provider,60);}
+    // Report the wait that is really enforced: a request that may have reached the provider keeps its cooldown.
+    const retryAfter=Math.max(10,budget.plan(provider).wait,Math.ceil((nextAllowed.get(provider)-Date.now())/1000));
+    return { ok: false, message: e.name === 'TimeoutError' ? 'Provider timed out. The next attempt follows the public quota.' : 'Connection unavailable. Check your network or try later.', retryAfter };
   }
 }
 function mergeAircraft(reports,now=Date.now()) {
@@ -53,7 +59,7 @@ let combinedPromise;
 async function combined(query){
  if(combinedPromise)return combinedPromise;
  combinedPromise=(async()=>{const results=await Promise.allSettled(['opensky','adsb'].map(provider=>traffic({...query,provider}))),reports=results.filter(r=>r.status==='fulfilled'&&r.value.ok).map(r=>r.value),waits=results.filter(r=>r.status==='fulfilled').map(r=>Math.max(10,r.value.retryAfter||60));
- if(!reports.length)return {ok:false,message:'Public sources unavailable or cooling down. No synthetic traffic is shown.',retryAfter:Math.min(...waits,60)};
+ if(!reports.length)return {ok:false,message:'Public sources unavailable or cooling down. No synthetic traffic is shown.',retryAfter:waits.length?Math.min(...waits):60};
  return {ok:true,provider:'auto',receivedAt:Math.max(...reports.map(r=>r.receivedAt)),...clock.state(),aircraft:mergeAircraft(reports),retryAfter:Math.min(...waits),adaptive:true,cached:reports.every(r=>r.cached),sources:results.map((r,i)=>({provider:['opensky','adsb'][i],ok:r.status==='fulfilled'&&r.value.ok,message:r.value?.message||'',receivedAt:r.value?.receivedAt||null}))};})();try{return await combinedPromise;}finally{combinedPromise=null;}
 }
 module.exports = { traffic,configureBudgetDir,mergeAircraft };

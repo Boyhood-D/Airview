@@ -2,7 +2,7 @@
 
 ## Application and runtime
 
-Original Airview code, logo, icon and symbolic artwork are MIT-licensed; see LICENSE. Electron 45.3.3 is MIT-licensed: https://github.com/electron/electron. Its distribution retains LICENSE, LICENSES.chromium.html and runtime third-party notices for Chromium, Node.js and their components. satellite.js 7.2.0 is MIT: https://github.com/shashwatak/satellite-js. tz-lookup 6.1.25 is CC0-1.0: https://github.com/darkskyapp/tz-lookup. Their licence texts are included in assets/licenses. esbuild 0.28.2 is an MIT-licensed build tool. No remote scripts run in the app.
+Original Airview code, logo, icon and symbolic artwork are MIT-licensed; see LICENSE. Electron 45.8.2 is MIT-licensed: https://github.com/electron/electron. Its distribution retains LICENSE, LICENSES.chromium.html and runtime third-party notices for Chromium, Node.js and their components. satellite.js 7.2.0 is MIT: https://github.com/shashwatak/satellite-js. tz-lookup 6.1.25 is CC0-1.0: https://github.com/darkskyapp/tz-lookup. Their licence texts are included in assets/licenses. esbuild 0.28.2 is an MIT-licensed build tool. No remote scripts run in the app.
 
 ## Natural Earth
 

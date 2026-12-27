@@ -5,12 +5,14 @@
   "description": "Worldwide aircraft map and satellite globe — identity cards and estimated flight phases",
   "main": "src/main.cjs",
   "author": "Boyhood-D",
+  "homepage": "https://github.com/Boyhood-D/Airview",
   "private": true,
   "license": "MIT",
   "scripts": {
     "postinstall": "node node_modules/electron/install.js",
     "start": "electron .",
     "test": "node --test tests/*.test.cjs",
+    "test:app": "node tests/app-smoke.cjs",
     "package": "node scripts/build.cjs && node scripts/package.cjs",
     "preview": "node scripts/preview.cjs",
     "benchmark": "node tests/performance.bench.cjs",
@@ -18,7 +20,7 @@
     "prepare:assets": "node scripts/prepare-assets.cjs"
   },
   "devDependencies": {
-    "electron": "45.3.3",
+    "electron": "45.8.2",
     "esbuild": "0.28.2"
   },
   "dependencies": {

@@ -1,6 +1,6 @@
 # Release history
 
-## Unreleased
+## 2.3.1 — 27 December 2026
 
 ### Fixed
 
@@ -21,6 +21,11 @@
 - Keyboard: Space activates a focused button, focus survives list updates, and Ctrl, Alt and Windows key combinations no longer trigger shortcuts.
 - Screen readers get button roles, pressed states and dialog names, without an announcement every two seconds in Space.
 - More room for the traffic list in short windows.
+
+### Security
+
+- The Windows download now contains Electron 45.8.2 instead of 45.3.3, with the browser engine fixes published since.
+- CI actions are pinned to exact commits, and Dependabot proposes updates every month.
 
 ### Project
 

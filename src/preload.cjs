@@ -1,5 +1,6 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('radar', {
+  version: process.argv.find(arg => arg.startsWith('--airview-version='))?.slice(18) || '',
   showWindow: () => ipcRenderer.invoke('startup:show'),
   mapTile: q => ipcRenderer.invoke('map:tile',q),
   satellites: () => ipcRenderer.invoke('satellites'),

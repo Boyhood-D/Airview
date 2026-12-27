@@ -1,4 +1,10 @@
-# Airview 2.2.1 validation and performance
+# Airview validation and performance
+
+## Unreleased changes
+
+Projected motion is redrawn only when an aircraft at 600 kt could cross an eighth of a pixel, with at least one frame per second and full fluidity during the first second after a report. In a four-second CPU profile of the world view with 6,001 synthetic aircraft on one laptop, time spent drawing images fell from about 1,870 ms to 70 ms. Aircraft symbol categories are cached per report. Close views keep the chosen frame rate.
+
+`npm test` runs the unit tests. `npm run test:app` starts the real application with synthetic providers and checks both workspaces, keyboard access, full screen and restart.
 
 ## Individual aircraft
 
@@ -16,7 +22,7 @@ Earth texture lighting runs in a dedicated worker at 448 × 448 pixels and is ca
 
 The 2D map retains viewport-only tile requests, four-request concurrency, bounded image memory, portable HTTP caching and indexed airport lookup. Adaptive traffic budgets and the latest dated report persist. Motion extrapolation stops after 15 seconds. Old observations remain explicitly old.
 
-## Verification
+## Verification of 2.2.1
 
 56 automated tests cover normalization, filters, exports, phases, projection, interpolation, reference SGP4 values, map caching, orbital geometry and occultation, startup, quota persistence, cross-midnight cooldown, CSV parsing, TLE conversion, offline starter availability and server-error backoff. The Windows portable is visually checked before publication. See the release notes for actual provider availability encountered during testing.
 

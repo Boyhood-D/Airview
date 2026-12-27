@@ -5,6 +5,7 @@
   "description": "Worldwide aircraft map and satellite globe — identity cards and estimated flight phases",
   "main": "src/main.cjs",
   "author": "Boyhood-D",
+  "homepage": "https://github.com/Boyhood-D/Airview",
   "private": true,
   "license": "MIT",
   "scripts": {

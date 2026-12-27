@@ -17,7 +17,7 @@ test('airport index includes small fields and heliports at local zoom and select
 });
 test('tiles coalesce requests, identify the app and persist cache across service restarts',async()=>{
  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'airview-map-test-'));let calls=0;
- try{const fetcher=async(url,opts)=>{calls++;assert.match(opts.headers['User-Agent'],/^Airview\/2.1.2/);return new Response(Buffer.from([137,80,78,71]),{headers:{'content-type':'image/png','cache-control':'max-age=60'}});},service=createMapService({fetcher,now:()=>1000}),q={provider:'streets',z:2,x:2,y:1};
+ try{const fetcher=async(url,opts)=>{calls++;assert.equal(opts.headers['User-Agent'],require('../src/app-info.cjs').userAgent);return new Response(Buffer.from([137,80,78,71]),{headers:{'content-type':'image/png','cache-control':'max-age=60'}});},service=createMapService({fetcher,now:()=>1000}),q={provider:'streets',z:2,x:2,y:1};
   const [a,b]=await Promise.all([service.tile(q,dir),service.tile(q,dir)]);assert.ok(a.ok&&b.ok);assert.equal(calls,1);assert.ok(a.expires>=1000+7*86400000);
   const second=await createMapService({fetcher,now:()=>2000}).tile(q,dir);assert.ok(second.cached);assert.equal(calls,1);
  }finally{await fs.rm(dir,{recursive:true,force:true});}

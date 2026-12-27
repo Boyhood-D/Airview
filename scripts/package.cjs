@@ -19,7 +19,8 @@ for(const name of ['README.md','THIRD_PARTY_NOTICES.md','PERFORMANCE.md'])fs.cop
 fs.copyFileSync(path.join(root,'LICENSE'),path.join(appDir,'LICENSE-Airview.txt'));
 fs.writeFileSync(path.join(appDir,'README-FIRST.txt'),'AIRVIEW '+pkg.version+'\r\n\r\nExtract the entire ZIP, then open Airview.exe. Windows 10/11 x64. Free portable app, no account or installation. Preferences and caches stay in Airview-data beside the executable. The app is not commercially signed. Read README.md for sources and limitations. Personal observation only.\r\n','utf8');
 const archive=path.join(out,'Airview-'+pkg.version+'-Windows-x64.zip');
-execFileSync('tar',['-a','-c','-f',archive,'-C',out,path.basename(appDir)],{stdio:'inherit'});
+// Only the tar of Windows writes ZIP files; Git Bash puts another one first.
+execFileSync(path.join(process.env.SystemRoot||'C:\\Windows','System32','tar.exe'),['-a','-c','-f',archive,'-C',out,path.basename(appDir)],{stdio:'inherit'});
 const sha=crypto.createHash('sha256').update(fs.readFileSync(archive)).digest('hex');
 fs.writeFileSync(archive+'.sha256',sha+'  '+path.basename(archive)+'\n');
 console.log(JSON.stringify({archive,sha256:sha,bytes:fs.statSync(archive).size}));
